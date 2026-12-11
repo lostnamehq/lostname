@@ -3,7 +3,7 @@ module lostname.be/lostname
 go 1.27.4
 
 require (
-	github.com/miekg/dns v1.1.73
+	github.com/miekg/dns v1.1.74
 	golang.org/x/net v0.63.0
 )
 
