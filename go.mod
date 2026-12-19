@@ -1,6 +1,6 @@
 module lostname.be/lostname
 
-go 1.27.4
+go 1.27.5
 
 require (
 	github.com/miekg/dns v1.1.73
