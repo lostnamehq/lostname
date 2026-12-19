@@ -84,6 +84,7 @@ def sbom(binary: Path) -> dict:
             binary.read_bytes()).hexdigest())),
         "version": 1,
         "metadata": {"component": app, "properties": [
+            {"name": "inventory:bom:kind", "value": "sbom"},
             {"name": "go:version", "value": go_version},
             *({"name": "go:build:" + k, "value": settings[k]} for k in sorted(settings))]},
         "components": [component(d["name"], d["version"], h=d["hash"]) for d in sorted(deps, key=lambda d: d["name"])],
