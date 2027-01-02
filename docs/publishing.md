@@ -13,13 +13,15 @@
    - runs the tests;
    - builds every binary twice with `tools/build.py` and refuses the release when the two `SHA256SUMS` differ: the
      build is reproducible (static, trimmed paths, no build id, the version Go stamps from the tag);
-   - writes a CycloneDX SBOM per binary and an OpenVEX statement from govulncheck;
+   - writes a CycloneDX SBOM per binary, a CBOM and an AIBOM (`tools/bom.py`; the inventories are `docs/crypto.toml`
+     and `docs/ai.toml`, and a product without public-key cryptography or runtime AI writes none, so its BOM says
+     so), checks all three (`python tools/bom.py verify dist`), and writes an OpenVEX statement from govulncheck;
    - signs `SHA256SUMS` with Sigstore (keyless, the workflow's identity) and attests SLSA build provenance for the
      binaries;
    - builds the image for linux/amd64 and linux/arm64 from the same binaries (`Dockerfile`: Alpine for the shell
      CI jobs need, a numeric non-root user, nothing written inside), pushes it to `ghcr.io/lostnamehq/lostname`,
      signs it and attests its provenance;
-   - creates the GitHub release with the binaries, `SHA256SUMS`, its signature bundle and the OpenVEX statement; the
+   - creates the GitHub release with the binaries, the three kinds of bill of materials, `SHA256SUMS`, its signature bundle and the OpenVEX statement; the
      notes (`tools/release_notes.py`) name the image by digest and say how to verify each part.
 4. **After the release:** `go install lostname.be/lostname/cmd/lostname@vX.Y.Z` from a clean machine, and the CI
    templates in `deploy/ci/` updated to the new image digest.

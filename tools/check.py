@@ -8,6 +8,7 @@ Steps:
 - a short fuzz pass on each fuzz target;
 - govulncheck;
 - a reproducible build (linux/amd64 built twice, compared);
+- the bills of materials inventories (python tools/bom.py check);
 - the publication gate;
 - the Python tests.
 
@@ -90,6 +91,7 @@ def main() -> int:
         run("govulncheck", [g, "run", GOVULNCHECK, "./..."])
         run("reproducible build", [sys.executable, "tools/build.py", "--check-repro"])  # docs/publishing.md
     pinned_dnscontrol()
+    run("bom inventories", [sys.executable, "tools/bom.py", "check"])
     run("publication gate", [sys.executable, "tools/public_check.py"])
     run("python tests", [sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", "tests"])
     print("check: all steps passed")

@@ -74,6 +74,15 @@ jobs:
         run: |
           go run golang.org/x/vuln/cmd/govulncheck@v1.9.0 -format openvex ./... > dist/lostname.openvex.json
           (cd dist && sha256sum lostname.openvex.json >> SHA256SUMS)
+      - name: CBOM and AIBOM, then check the three bills of materials
+        run: |
+          # Each binary has its SBOM (tools/build.py); the product's cryptography and AI inventories become the other two.
+          export SOURCE_DATE_EPOCH=$(git log -1 --format=%ct)
+          ver=$(jq -r .metadata.component.version dist/lostname_linux_amd64.cdx.json)
+          python tools/bom.py cbom --name lostname.be/lostname --version "$ver" --out dist/lostname-cbom.cdx.json
+          python tools/bom.py aibom --name lostname.be/lostname --version "$ver" --out dist/lostname-aibom.cdx.json
+          python tools/bom.py verify dist
+          (cd dist && sha256sum lostname-cbom.cdx.json lostname-aibom.cdx.json >> SHA256SUMS)
       - name: Dry run, image build only
         if: github.event_name != 'push'
         run: |
@@ -89,7 +98,9 @@ jobs:
       - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         if: github.event_name == 'push'
         with:
-          subject-path: "dist/lostname_*"
+          subject-path: |
+            dist/lostname_*
+            dist/lostname-*.cdx.json
       - name: Image (linux/amd64, linux/arm64)
         id: image
         if: github.event_name == 'push'
@@ -118,5 +129,5 @@ jobs:
         run: |
           python tools/release_notes.py "$TAG" "$DIGEST" > notes.md
           pre=""; case "$TAG" in *-rc.*) pre="--prerelease";; esac
-          gh release create "$TAG" dist/lostname_* dist/SHA256SUMS dist/SHA256SUMS.sigstore.json \
+          gh release create "$TAG" dist/lostname_* dist/lostname-*.cdx.json dist/SHA256SUMS dist/SHA256SUMS.sigstore.json \
             dist/lostname.openvex.json --verify-tag --title "$TAG" --notes-file notes.md $pre

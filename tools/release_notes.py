@@ -46,7 +46,9 @@ def notes(tag: str, digest: str, changelog: str) -> str:
 - The tag: `git -c gpg.ssh.allowedSignersFile=lostname.allowed_signers tag -v {tag}`
 - Container image: `{IMAGE}@{digest}`; verify it with
   `cosign verify {IMAGE}@{digest} --certificate-identity {signer} --certificate-oidc-issuer https://token.actions.githubusercontent.com`
-- Each binary has a CycloneDX SBOM (`*.cdx.json`); `lostname.openvex.json` is govulncheck's statement on known
+- Bills of materials (CycloneDX 1.6): an SBOM per binary (`lostname_*.cdx.json`), `lostname-cbom.cdx.json`
+  (cryptography and its post-quantum position) and `lostname-aibom.cdx.json` (AI at runtime); all are in
+  `SHA256SUMS` and attested. `lostname.openvex.json` is govulncheck's statement on known
   vulnerabilities at release time.
 """
 
